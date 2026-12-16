@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"math"
 	"math/rand/v2"
+	"strings"
 	"sync"
 	"testing"
 
@@ -56,6 +57,7 @@ func TestPostRejects(t *testing.T) {
 		want error
 	}{
 		{"missing key", "", tr("alice", "bob", 1, "THB"), ledger.ErrInvalid},
+		{"key too long", strings.Repeat("k", ledger.MaxKeyLen+1), tr("alice", "bob", 1, "THB"), ledger.ErrInvalid},
 		{"zero amount", "k", tr("alice", "bob", 0, "THB"), ledger.ErrInvalid},
 		{"negative amount", "k", tr("alice", "bob", -1, "THB"), ledger.ErrInvalid},
 		{"same account", "k", tr("alice", "alice", 1, "THB"), ledger.ErrInvalid},

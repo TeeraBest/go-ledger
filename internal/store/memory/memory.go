@@ -60,7 +60,7 @@ func (m *Store) GetAccount(_ context.Context, id string) (ledger.Account, error)
 }
 
 func (m *Store) Post(ctx context.Context, key string, req ledger.TransferRequest) (ledger.Transfer, bool, error) {
-	if key == "" {
+	if !ledger.ValidKey(key) {
 		return ledger.Transfer{}, false, ledger.ErrInvalid
 	}
 	if err := req.Validate(); err != nil {
