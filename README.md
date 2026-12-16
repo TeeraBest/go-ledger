@@ -16,6 +16,7 @@ No dependencies outside the standard library.
 | No double spend | Balance check and debit share one critical section | `TestNoDoubleSpend` (500 parallel debits) |
 | Money is never created or lost | Every transfer is a balanced debit and credit | `TestMoneyIsConserved` (20,000 random attempts) |
 | A broker outage doesn't lose events | Transactional outbox, at-least-once relay | `TestFlushResumesAfterBrokerFailure` |
+| Dependencies point inward | Import rules per layer, checked in CI | `TestInwardOnlyDependencies` |
 
 ## Design
 
@@ -41,7 +42,24 @@ sequenceDiagram
     R->>S: MarkPublished(id)
 ```
 
-Decisions and trade-offs are in [docs/adr](docs/adr).
+## Layout
+
+Dependencies point inward. The domain (`internal/ledger`) imports only the standard library.
+
+```
+cmd/server            composition root: wires the store, HTTP handler and relay
+internal/ledger       domain: accounts, transfers, validation, the Store port
+internal/outbox       application: relay that publishes events in order
+internal/httpapi      HTTP adapter: JSON in and out, error mapping
+internal/store/memory infrastructure: in-memory Store
+internal/arch         test that fails the build on an outward import
+```
+
+## Docs
+
+- [SPEC.md](docs/SPEC.md): API, rules, acceptance tests
+- [ARCHITECTURE.md](docs/ARCHITECTURE.md): layers, ports, sequence diagrams, failure modes
+- [docs/adr](docs/adr): decisions and trade-offs
 
 ## Run it
 

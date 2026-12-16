@@ -51,8 +51,13 @@ type Event struct {
 	Transfer Transfer
 }
 
-// Store is the persistence boundary. Post must be atomic: balance changes,
-// the idempotency record and the outbox event all commit, or none do.
+// MaxKeyLen bounds Idempotency-Key values. Keys are kept for the life of the
+// store, so an unbounded key is an unbounded memory cost.
+const MaxKeyLen = 255
+
+// Store is the persistence boundary (a port). Adapters live outside this
+// package, for example internal/store/memory. Post must be atomic: balance
+// changes, the idempotency record and the outbox event all commit, or none do.
 type Store interface {
 	CreateAccount(ctx context.Context, a Account) error
 	GetAccount(ctx context.Context, id string) (Account, error)
@@ -65,6 +70,11 @@ func (r TransferRequest) Validate() error {
 		return ErrInvalid
 	}
 	return nil
+}
+
+// ValidKey checks an Idempotency-Key without reading state.
+func ValidKey(key string) bool {
+	return key != "" && len(key) <= MaxKeyLen
 }
 
 func ValidCurrency(c string) bool {
