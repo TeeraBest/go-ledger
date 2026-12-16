@@ -4,6 +4,7 @@ package httpapi
 import (
 	"encoding/json"
 	"errors"
+	"io"
 	"log/slog"
 	"net/http"
 
@@ -56,11 +57,17 @@ func New(s ledger.Store) http.Handler {
 func read(w http.ResponseWriter, r *http.Request, v any) bool {
 	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16))
 	dec.DisallowUnknownFields()
-	if err := dec.Decode(v); err != nil {
+	if err := dec.Decode(v); err != nil || !atEOF(dec) {
 		write(w, http.StatusBadRequest, map[string]string{"error": "malformed JSON body"})
 		return false
 	}
 	return true
+}
+
+// atEOF reports whether nothing follows the first JSON value. Without this,
+// a body like `{...} {...}` would silently ignore the second object.
+func atEOF(dec *json.Decoder) bool {
+	return errors.Is(dec.Decode(&struct{}{}), io.EOF)
 }
 
 func write(w http.ResponseWriter, status int, v any) {

@@ -25,6 +25,8 @@ func TestAPI(t *testing.T) {
 		{"key reuse", "POST", "/v1/transfers", "k1", strings.Replace(pay, "500", "501", 1), 422},
 		{"overdraft", "POST", "/v1/transfers", "k2", `{"from":"alice","to":"bank","amount":999,"currency":"THB"}`, 422},
 		{"float amount", "POST", "/v1/transfers", "k3", strings.Replace(pay, "500", "5.5", 1), 400},
+		{"two JSON values", "POST", "/v1/transfers", "k4", pay + pay, 400},
+		{"key too long", "POST", "/v1/transfers", strings.Repeat("k", 256), pay, 400},
 		{"unknown account", "GET", "/v1/accounts/nobody", "", "", 404},
 	}
 	for _, s := range steps {
