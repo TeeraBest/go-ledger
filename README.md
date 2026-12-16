@@ -16,6 +16,7 @@ No dependencies outside the standard library.
 | No double spend | Balance check and debit share one critical section | `TestNoDoubleSpend` (500 parallel debits) |
 | Money is never created or lost | Every transfer is a balanced debit and credit | `TestMoneyIsConserved` (20,000 random attempts) |
 | A broker outage doesn't lose events | Transactional outbox, at-least-once relay | `TestFlushResumesAfterBrokerFailure` |
+| Dependencies point inward | Import rules per layer, checked in CI | `TestInwardOnlyDependencies` |
 
 ## Design
 
