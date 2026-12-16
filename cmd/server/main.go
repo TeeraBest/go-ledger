@@ -14,6 +14,7 @@ import (
 	"github.com/TeeraBest/go-ledger/internal/httpapi"
 	"github.com/TeeraBest/go-ledger/internal/ledger"
 	"github.com/TeeraBest/go-ledger/internal/outbox"
+	"github.com/TeeraBest/go-ledger/internal/store/memory"
 )
 
 type logPublisher struct{}
@@ -31,7 +32,7 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	store := ledger.NewMemory()
+	store := memory.New()
 	srv := &http.Server{
 		Addr:              addr,
 		Handler:           httpapi.New(store),

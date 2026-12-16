@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/TeeraBest/go-ledger/internal/ledger"
+	"github.com/TeeraBest/go-ledger/internal/store/memory"
 )
 
 type fake struct {
@@ -25,7 +26,7 @@ func (f *fake) Publish(_ context.Context, e ledger.Event) error {
 
 func TestFlushResumesAfterBrokerFailure(t *testing.T) {
 	ctx := context.Background()
-	m := ledger.NewMemory()
+	m := memory.New()
 	_ = m.CreateAccount(ctx, ledger.Account{ID: "a", Currency: "THB", AllowNegative: true})
 	_ = m.CreateAccount(ctx, ledger.Account{ID: "b", Currency: "THB"})
 	for i := range 3 {

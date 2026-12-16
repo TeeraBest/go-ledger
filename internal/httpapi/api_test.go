@@ -5,11 +5,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/TeeraBest/go-ledger/internal/ledger"
+	"github.com/TeeraBest/go-ledger/internal/store/memory"
 )
 
 func TestAPI(t *testing.T) {
-	h := New(ledger.NewMemory())
+	h := New(memory.New())
 	pay := `{"from":"bank","to":"alice","amount":500,"currency":"THB"}`
 	steps := []struct {
 		name, method, path, key, body string
